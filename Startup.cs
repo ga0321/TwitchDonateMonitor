@@ -86,7 +86,8 @@ namespace DonateMonitor
         {
             var match = Regex.Match(
                 text,
-                @"this\.loginToken\s*=\s*""([^""]+)"""
+                // 新版頁面：alertBoxToken = { value: "..." }；舊版頁面：this.loginToken = "..."
+                @"(?:alertBoxToken\s*=\s*\{\s*value\s*:|this\.loginToken\s*=)\s*""([^""]+)"""
             );
 
             return match.Success ? match.Groups[1].Value : null;
@@ -104,13 +105,16 @@ namespace DonateMonitor
                 Console.WriteLine(sResult);
 #endif
                 Global.ECPAY_LoginToken = GetECPayLoginToken(sResult);
+                ServiceListener.ECPay.MarkTokenFetched();
                 if (string.IsNullOrEmpty(Global.ECPAY_LoginToken))
                 {
                     Global.ShowError("綠界初始化失敗，可能API參數已變更，請聯絡作者");
                     return false;
                 }
 
-                Global.ECPAY_ListenKey = new Uri(sApiUrl).Segments.Last();
+                var apiUri = new Uri(sApiUrl);
+                Global.ECPAY_ListenKey = apiUri.Segments.Last();
+                Global.ECPAY_TokenURL = new Uri(apiUri, $"/Broadcaster/AlertBoxToken/{Global.ECPAY_ListenKey}").AbsoluteUri;
 
 #if DEBUG
                 Console.WriteLine($"sECPAY_LoginToken: {Global.ECPAY_LoginToken}");

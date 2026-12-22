@@ -90,6 +90,7 @@ namespace DonateMonitor
         static public bool _bExit = false;
         static private string _sECPAY_LoginToken = null;
         static private string _sECPAY_ListenKey = null;
+        static private string _sECPAY_TokenURL = null;
         static private string _sOPAY_ListenKey = null;
         static private string _sHiveBee_ListenKey = null;
         static private string _sStreamlabsKey = null;
@@ -135,6 +136,11 @@ namespace DonateMonitor
         {
             get => Volatile.Read(ref _sECPAY_ListenKey);
             set => Interlocked.Exchange(ref _sECPAY_ListenKey, value);
+        }
+        public static string ECPAY_TokenURL
+        {
+            get => Volatile.Read(ref _sECPAY_TokenURL);
+            set => Interlocked.Exchange(ref _sECPAY_TokenURL, value);
         }
         public static string OPAY_ListenKey
         {
